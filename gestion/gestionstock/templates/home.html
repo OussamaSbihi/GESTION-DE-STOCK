@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Phone Store</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .top-bar h2 {
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .top-bar div {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .top-bar a {
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: 500;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .top-bar a:hover {
+            color: var(--accent-color);
+        }
+        
+        form[method="get"] {
+            background: white;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        label {
+            font-weight: 500;
+            color: var(--secondary-color);
+        }
+        
+        select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        select:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            padding: 15px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card h3 {
+            padding: 15px 15px 0;
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+        }
+        
+        .card p {
+            padding: 5px 15px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .card p strong {
+            color: var(--secondary-color);
+        }
+        
+        button {
+            width: calc(100% - 30px);
+            margin: 15px;
+            padding: 10px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        button[type="submit"]:not(:disabled):hover {
+            background-color: var(--success-color);
+        }
+        
+        @media (max-width: 768px) {
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="top-bar">
+            <!-- Personalized greeting -->
+            <h2>Hello, {{ request.user.username }}! </h2>
+            <br>
+            <h2>Available Phones</h2>
+            <div>
+                <a href="{% url 'cart' %}">🛒 Cart</a> 
+                <a href="{% url 'logout' %}">Logout</a>
+            </div>
+        </div>
+
+        <!-- Brand Filter Form -->
+        <form method="get" style="margin: 20px 0; display: flex; align-items: center;">
+            <label for="brand" style="margin-right: 10px;">Filter by Brand:</label>
+            <select name="brand" onchange="this.form.submit()" style="padding: 5px; font-size: 14px;">
+                <option value="All">All</option>
+                {% for b in brands %}
+                    <option value="{{ b }}" {% if b == selected_brand %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <div class="grid">
+            {% for phone in phones %}
+            <div class="card">
+                <img src="{{ phone.image.url }}" alt="{{ phone.name }}">
+                <h3>{{ phone.name }}</h3>
+                <p>{{ phone.description }}</p>
+                <p><strong>Brand:</strong> {{ phone.brand }}</p>
+                <p><strong>Stock:</strong> {{ phone.quantity }}</p>
+                <p><strong>Price:</strong> ${{ phone.price }}</p>
+                {% if phone.quantity > 0 %}
+                <form method="post" action="{% url 'add_to_cart' phone.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Add to Cart</button>
+                </form>
+                {% else %}
+                <button disabled style="background-color: gray;">Out of Stock</button>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Cart</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --success-color: #2ecc71;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+        
+        /* Enhanced Cart Header */
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-header h2 {
+            color: var(--secondary-color);
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+            position: relative;
+        }
+        
+        .cart-header h2::after {
+            content: "";
+            position: absolute;
+            bottom: -1rem;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--success-color));
+            border-radius: 2px;
+        }
+        
+        .orders-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            transition: all 0.2s;
+        }
+        
+        .orders-link:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: var(--primary-color);
+        }
+        
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin: 1.5rem 0;
+            box-shadow: var(--shadow);
+        }
+        
+        th {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tr:hover td {
+            background-color: #f8f9fa;
+        }
+        
+        /* Total Section */
+        .total {
+            background: white;
+            padding: 1.25rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: right;
+            font-size: 1.1rem;
+            margin: 2rem 0;
+            border: 1px solid #eee;
+        }
+        
+        .total strong {
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+        }
+        
+        /* Order Actions */
+        .order-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .place-order-btn {
+            background: linear-gradient(135deg, var(--success-color), #27ae60);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+        
+        .place-order-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, #27ae60, #219653);
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.75rem 1rem;
+            border-radius: var(--border-radius);
+            transition: all 0.2s;
+            width: fit-content;
+        }
+        
+        .back-link:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+            text-decoration: none;
+        }
+        
+        /* Empty Cart */
+        .empty-cart {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin: 2rem 0;
+            border: 1px dashed #ddd;
+        }
+        
+        .empty-cart p {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+            
+            .cart-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .cart-header h2 {
+                font-size: 1.8rem;
+            }
+            
+            th, td {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="cart-header">
+            <h2>Your Cart</h2>
+            <a href="{% url 'order_history' %}" class="orders-link">📦 My Orders</a>
+        </div>
+        
+        {% if items %}
+        <table>
+            <tr>
+                <th>Phone</th>
+                <th>Quantity</th>
+                <th>Price</th>
+            </tr>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.phone.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.phone.price|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        
+        <div class="total">
+            <strong>Total: ${{ total|floatformat:2 }}</strong>
+        </div>
+        
+        <div class="order-actions">
+            <form method="post" action="{% url 'place_order' %}">
+                {% csrf_token %}
+                <button type="submit" class="place-order-btn">Place Order</button>
+            </form>
+            <a href="{% url 'home' %}" class="back-link">← Back to phones</a>
+        </div>
+        {% else %}
+        <div class="empty-cart">
+            <p>Your cart is empty.</p>
+            <a href="{% url 'home' %}" class="back-link">← Back to phones</a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

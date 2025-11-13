@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order #{{ order.id }} - Phone Store</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --light-gray: #f5f7fa;
+            --border: #e0e0e0;
+            --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--light-gray);
+            color: var(--secondary);
+            line-height: 1.6;
+            display: grid;
+            place-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: radial-gradient(circle at 10% 20%, rgba(52, 152, 219, 0.05) 0%, rgba(52, 152, 219, 0) 90%);
+        }
+
+        /* TICKET CARD */
+        .ticket {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* TICKET HEADER */
+        .ticket-header {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .ticket-header::after {
+            content: "";
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: 3px;
+        }
+
+        .ticket-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+
+        .ticket-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* TICKET BODY */
+        .ticket-body {
+            margin: 25px 0;
+        }
+
+        .ticket-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .ticket-label {
+            font-weight: 500;
+            color: var(--secondary);
+        }
+
+        .ticket-value {
+            color: #555;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-approved {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+
+        /* ORDER ITEMS */
+        .order-items {
+            margin-top: 25px;
+        }
+
+        .items-title {
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+
+        .item-list {
+            list-style: none;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item-name {
+            font-weight: 500;
+        }
+
+        .item-qty {
+            color: #666;
+        }
+
+        /* DELIVERY TRACKING */
+        .tracking {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .tracking-title {
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+
+        .tracking-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .tracking-steps::before {
+            content: "";
+            position: absolute;
+            top: 10px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #eee;
+            z-index: 1;
+        }
+
+        .tracking-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .step-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            font-size: 0.7rem;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            color: #999;
+            text-align: center;
+        }
+
+        .step-active .step-icon {
+            background: var(--primary);
+        }
+
+        .step-active .step-label {
+            color: var(--secondary);
+            font-weight: 500;
+        }
+
+        .tracking-estimate {
+            font-size: 0.9rem;
+            color: #666;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        /* BACK LINK */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 30px;
+            padding: 12px 20px;
+            background: white;
+            border-radius: var(--radius-sm);
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+
+        .back-link:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(52, 152, 219, 0.2);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .ticket {
+                padding: 25px;
+            }
+            
+            .ticket-title {
+                font-size: 1.5rem;
+            }
+            
+            .tracking-steps {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            
+            .tracking-steps::before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ticket">
+        <!-- HEADER -->
+        <div class="ticket-header">
+            <h1 class="ticket-title">Order #{{ order.id }}</h1>
+            <p class="ticket-subtitle">Thank you for your purchase!</p>
+        </div>
+
+        <!-- ORDER DETAILS -->
+        <div class="ticket-body">
+            <div class="ticket-row">
+                <span class="ticket-label">Order Date</span>
+                <span class="ticket-value">{{ order.created_at|date:"M d, Y" }}</span>
+            </div>
+            
+            <div class="ticket-row">
+                <span class="ticket-label">Status</span>
+                <span class="ticket-value">
+                    <span class="status-badge {% if order.is_approved %}status-approved{% else %}status-pending{% endif %}">
+                        {% if order.is_approved %}Approved{% else %}Pending{% endif %}
+                    </span>
+                </span>
+            </div>
+            
+            <div class="ticket-row">
+                <span class="ticket-label">Total</span>
+                <span class="ticket-value">${{ order.total_price|floatformat:2 }}</span>
+            </div>
+        </div>
+
+        <!-- ORDER ITEMS -->
+        <div class="order-items">
+            <h3 class="items-title">Items</h3>
+            <ul class="item-list">
+                {% for item in order.items.all %}
+                <li class="item">
+                    <span class="item-name">{{ item.phone.name }}</span>
+                    <span class="item-qty">x{{ item.quantity }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- DELIVERY TRACKING -->
+        <div class="tracking">
+            <h3 class="tracking-title">Delivery Status</h3>
+            <div class="tracking-steps">
+                <div class="tracking-step step-active">
+                    <span class="step-icon">✓</span>
+                    <span class="step-label">Ordered</span>
+                </div>
+                <div class="tracking-step {% if order.is_approved %}step-active{% endif %}">
+                    <span class="step-icon">{% if order.is_approved %}✓{% else %}2{% endif %}</span>
+                    <span class="step-label">Processed</span>
+                </div>
+                <div class="tracking-step">
+                    <span class="step-icon">3</span>
+                    <span class="step-label">Shipped</span>
+                </div>
+                <div class="tracking-step">
+                    <span class="step-icon">4</span>
+                    <span class="step-label">Delivered</span>
+                </div>
+            </div>
+            <p class="tracking-estimate">
+                Estimated delivery: <strong>{{ order.created_at|date:"M d" }} - {{ order.created_at|date:"M d" }}</strong>
+            </p>
+        </div>
+
+        <!-- BACH TRJE3 -->
+        <a href="{% url 'home' %}" class="back-link">
+            ← Back to Store
+        </a>
+    </div>
+</body>
+</html>
